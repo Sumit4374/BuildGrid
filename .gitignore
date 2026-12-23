@@ -31,3 +31,12 @@ build/
 
 ### VS Code ###
 .vscode/
+
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+workspaces/
+artifacts/
