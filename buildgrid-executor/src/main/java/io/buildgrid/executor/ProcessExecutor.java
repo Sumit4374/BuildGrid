@@ -60,13 +60,13 @@ public class ProcessExecutor implements TaskExecutor {
                 ProcessTreeTerminator.terminate(process);
                 return createResult(
                     request,
-                    ExecutionStatus.CANCELLED,
+                    ExecutionStatus.TIMED_OUT,
                     null,
                     startedAt,
                     startNanos,
                     stdoutfile,
                     stderrfile,
-                    "Execution Thread was Interrupted"
+                    "Execution timed out after " + request.timeout().toMillis() + " ms"
                 );
             }
             int exitCode = process.exitValue();
@@ -81,8 +81,21 @@ public class ProcessExecutor implements TaskExecutor {
                 stderrfile,
                 exitCode == 0? null : "Exited with code: " + exitCode 
             );
-        } catch (IOException | IllegalArgumentException | InterruptedException exception) {
-            if(process == null){
+        } catch (InterruptedException exception) {
+            ProcessTreeTerminator.terminate(process);
+            Thread.currentThread().interrupt();
+            return createResult(
+                request,
+                ExecutionStatus.CANCELLED,
+                null,
+                startedAt,
+                startNanos,
+                stdoutfile,
+                stderrfile,
+                "Execution thread was interrupted"
+            );
+        } catch (IOException | IllegalArgumentException exception) {
+            if(process != null){
                 ProcessTreeTerminator.terminate(process);
             }
             return createResult(
