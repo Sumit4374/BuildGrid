@@ -44,7 +44,10 @@ public final class SourceTreeCopier {
 
                 @Override
                 public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) throws IOException{
-                    if(!directory.equals(sourceRoot) && EXCLUEDED_DIRECTORY.contains(directory.getFileName().toString())){
+                    if (directory.equals(sourceRoot)) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                    if (EXCLUEDED_DIRECTORY.contains(directory.getFileName().toString())) {
                         return FileVisitResult.SKIP_SUBTREE;
                     }
                     Path relative = sourceRoot.relativize(directory);
