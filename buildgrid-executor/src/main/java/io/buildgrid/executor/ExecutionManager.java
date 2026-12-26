@@ -99,7 +99,7 @@ public class ExecutionManager implements AutoCloseable{
                 }
             }
             if(result == null){
-                result = createSyntheticResult(request, ExecutionStatus.INFRASTRUCTURE_ERROR, startedAt, startNano, 
+                result = createSyntheticResult(request, ExecutionStatus.CANCELLED, startedAt, startNano, 
                     "Execution ended without results"
                 );
             }
