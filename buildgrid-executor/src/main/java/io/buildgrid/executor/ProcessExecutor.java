@@ -18,11 +18,17 @@ import io.buildgrid.domain.execution.ExecutionStatus;
 public class ProcessExecutor implements TaskExecutor {
 
     private final Path logDirectory;
+    private final boolean inheritEnvironment;
 
     public ProcessExecutor(Path logDirectory){
+        this(logDirectory,true);
+    }
+
+    public ProcessExecutor(Path logDirectory, boolean inheritEnvironment){
         this.logDirectory = Objects.requireNonNull(
             logDirectory
         ).toAbsolutePath().normalize();
+        this.inheritEnvironment = inheritEnvironment;
     }
 
     @Override
@@ -45,6 +51,9 @@ public class ProcessExecutor implements TaskExecutor {
             builder.directory(
                 request.workingDirectory().toFile()
             );
+            if (!inheritEnvironment) {
+                builder.environment().clear();
+            }
             builder.environment().putAll(
                 request.environment()
             );

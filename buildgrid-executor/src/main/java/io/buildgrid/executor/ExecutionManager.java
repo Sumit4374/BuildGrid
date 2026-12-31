@@ -31,7 +31,7 @@ public class ExecutionManager implements AutoCloseable{
 
     private boolean closed;
 
-    ExecutionManager(TaskExecutor taskExecutor, int maxConcurrentExecution, int maxQueuedExecution){
+    public ExecutionManager(TaskExecutor taskExecutor, int maxConcurrentExecution, int maxQueuedExecution){
         if(maxConcurrentExecution <= 0){
             throw new IllegalArgumentException(
                 "Concurrent Execution should be positive"
@@ -68,11 +68,11 @@ public class ExecutionManager implements AutoCloseable{
             );
         }
         ExecutionHandle handle = new ExecutionHandle(request.executionId());
+        executions.put(request.executionId(), handle);
         try {
             virtualThreadExecutor.execute(
                 () -> runExecution(request,handle)
             );
-            executions.put(request.executionId(), handle);
             return handle;
         } catch (RuntimeException exception) {
             executions.remove(

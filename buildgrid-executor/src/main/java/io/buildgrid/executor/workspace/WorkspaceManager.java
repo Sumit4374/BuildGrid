@@ -29,7 +29,7 @@ public final class WorkspaceManager {
                     "Workspace cannot be a symbolic link" + workspaceRoot
                 );
             }
-            this.workspaceRoot = workspaceRoot;
+            this.workspaceRoot = workspaceRoot.toRealPath();
         } catch (IOException exception) {
             throw new WorkspaceException(
                 "Failed to initialize workspace root",exception

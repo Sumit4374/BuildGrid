@@ -8,7 +8,7 @@ import io.buildgrid.domain.execution.ExecutionResult;
 import io.buildgrid.domain.execution.ExecutionState;
 
 /**
- * InnerExecutionHandle
+ * ExecutionHandle
  */
 public class ExecutionHandle {
 
@@ -39,6 +39,7 @@ public class ExecutionHandle {
         this.runner = runner;
         return true;
     }
+
     synchronized boolean markRunning(){
         if(state != ExecutionState.QUEUED){
             return false;
@@ -46,16 +47,18 @@ public class ExecutionHandle {
         this.state = ExecutionState.RUNNING;
         return true;
     }
+
     public synchronized boolean cancel(){
         if(state == ExecutionState.COMPLETED || state == ExecutionState.CANCELLING){
             return false;
         }
+        this.state = ExecutionState.CANCELLING;
         if(runner != null){
             runner.interrupt();
         }
-        this.state = ExecutionState.CANCELLING;
         return true;
     }
+    
     synchronized boolean markCompleted(){
         boolean completed = state == ExecutionState.CANCELLING;
         state = ExecutionState.COMPLETED;
