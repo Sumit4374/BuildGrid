@@ -236,7 +236,9 @@ class MavenBuildExecutorTest {
 
             String output = Files.readString(result.stdoutFile()) + "\n"
                     + Files.readString(result.stderrFile());
-            assertTrue(output.contains("Non-parseable POM"), output);
+            assertTrue(output.contains("Non-readable POM")
+                    || output.contains("Non-parseable POM"), output);
+            assertTrue(output.contains("<invalid-pom>"), output);
 
             assertTrue(
                     workspaceManager.exists(request.executionId())
