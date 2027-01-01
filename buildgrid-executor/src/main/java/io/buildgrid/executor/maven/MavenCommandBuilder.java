@@ -107,14 +107,60 @@ public final class MavenCommandBuilder {
     }
     private Path createSetting(Workspace workspace) throws IOException {
         Path settingsFile = workspace.rootDirectory().resolve("settings.xml");
+        Path inputRepository = SafePathResolver.resolve(workspace.artifactDirectory(), "input");
+        String settings;
+        if (Files.isDirectory(inputRepository, LinkOption.NOFOLLOW_LINKS)) {
+            String repositoryUrl = inputRepository
+                    .toUri()
+                    .toASCIIString()
+                    .replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;");
+
+            settings = """
+                    <?xml version="1.0" encoding="UTF-8"?>
+                    <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+
+                        <profiles>
+                            <profile>
+                                <id>buildgrid-inputs</id>
+
+                                <repositories>
+                                    <repository>
+                                        <id>buildgrid-inputs</id>
+                                        <url>%s</url>
+
+                                        <releases>
+                                            <enabled>true</enabled>
+                                            <checksumPolicy>fail</checksumPolicy>
+                                        </releases>
+
+                                        <snapshots>
+                                            <enabled>false</enabled>
+                                        </snapshots>
+                                    </repository>
+                                </repositories>
+
+                            </profile>
+                        </profiles>
+
+                        <activeProfiles>
+                            <activeProfile>buildgrid-inputs</activeProfile>
+                        </activeProfiles>
+
+                    </settings>
+                    """.formatted(repositoryUrl);
+        } else {
+            settings = """
+                    <?xml version="1.0" encoding="UTF-8"?>
+                    <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+                    </settings>
+                    """;
+        }
         return Files.writeString(
-            settingsFile,
-            """
-            <?xml version="1.0" encoding="UTF-8"?>
-            <settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
-            </settings>
-            """,
-            StandardOpenOption.CREATE_NEW
+                settingsFile,
+                settings,
+                StandardOpenOption.CREATE_NEW
         );
     }
     private String jvmProperties(String name, Path path){
