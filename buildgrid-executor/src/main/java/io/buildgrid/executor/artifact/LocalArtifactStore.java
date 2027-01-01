@@ -41,7 +41,7 @@ public class LocalArtifactStore implements ArtifactStore{
     public BlobDigest put(Path source) throws IOException {
         Objects.requireNonNull(source);
         Path temporaryPath = Files.createTempFile(
-            source,
+            storageRoot,
             "upload-",
             ".tmp"
         );
