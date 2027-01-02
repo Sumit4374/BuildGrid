@@ -29,7 +29,7 @@ public final class BuildDag {
     
         this.tasks = Collections.unmodifiableMap(new LinkedHashMap<>(tasks));
         Map<TaskId,List<TaskId>> frozenDependents = new LinkedHashMap<>();
-        dependents.forEach((id, children) -> frozenDependents.put(id, topologicalOrder));
+        dependents.forEach((id, children) -> frozenDependents.put(id, List.copyOf(children)));
         this.dependents = Collections.unmodifiableMap(frozenDependents);
         this.initialInDegrees = Collections.unmodifiableMap(new LinkedHashMap<>(initialInDegrees));
         this.topologicalOrder = List.copyOf(topologicalOrder);
