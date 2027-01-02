@@ -1,6 +1,6 @@
 # BuildGrid
 
-BuildGrid is a Java project for distributed builds and remote execution. The current implementation runs commands on one machine. It provides a bounded execution manager, per-execution workspaces, and separate log files for standard output and standard error.
+BuildGrid is a Java project for distributed builds and remote execution. The current implementation runs commands on one machine. It provides build-task DAG modeling, a bounded execution manager, per-execution workspaces, and separate log files for standard output and standard error.
 
 The [project progress report](docs/PROGRESS.md) covers the milestones through 26 December 2026, the execution lifecycle, and the work that remains.
 
@@ -22,11 +22,21 @@ To run only the workspace tests, include the domain dependency with `-am` and al
 
 Surefire writes test reports to `buildgrid-executor/target/surefire-reports/`.
 
+## Build task graphs
+
+The `buildgrid-domain` module models build tasks as a directed acyclic graph with `BuildDag`. It validates task IDs and dependencies, rejects cycles, and exposes immutable task, dependency, and dependent collections along with a topological order.
+
+Run the DAG tests from the repository root:
+
+```sh
+./mvnw -pl buildgrid-domain -Dtest=BuildDagTest test
+```
+
 ## Repository layout
 
 | Module | Responsibility |
 | --- | --- |
-| [buildgrid-domain](buildgrid-domain/src/main/java/io/buildgrid/domain/execution/) | Defines execution requests, results, lifecycle states, and outcome statuses. |
+| [buildgrid-domain](buildgrid-domain/src/main/java/io/buildgrid/domain/) | Defines build-task DAGs, execution requests, results, lifecycle states, and outcome statuses. |
 | [buildgrid-executor](buildgrid-executor/src/main/java/io/buildgrid/executor/) | Runs local processes, limits concurrent work, manages cancellation, and provides workspace utilities. |
 
 ## Run a command in a workspace
