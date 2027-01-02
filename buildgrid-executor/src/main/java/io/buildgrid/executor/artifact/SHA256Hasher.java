@@ -64,7 +64,7 @@ public class SHA256Hasher {
         }
     }
 
-    public static HashResult sha1(Path source) throws IOException{
-        return transfer(source, OutputStream.nullOutputStream(), "SHA-1");
+    public static String sha1(Path source) throws IOException{
+        return transfer(source, OutputStream.nullOutputStream(), "SHA-1").hex;
     }
 }

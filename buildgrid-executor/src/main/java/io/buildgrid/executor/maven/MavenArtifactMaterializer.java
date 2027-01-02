@@ -52,7 +52,7 @@ public class MavenArtifactMaterializer {
         for(Map.Entry<String,BlobDigest> entry : requiredArtifacts.entrySet()){
             Path destination = SafePathResolver.resolve(inputRepository, entry.getKey());
             artifactStore.materialized(entry.getValue(), destination);
-            writeCheckSum(inputRepository, entry.getValue());
+            writeCheckSum(destination, entry.getValue());
         }
     }
 
@@ -73,7 +73,7 @@ public class MavenArtifactMaterializer {
         String artifactId = components[components.length-3];
         String version = components[components.length-2];
         String filename = components[components.length-1];
-        if(version.toUpperCase(Locale.ROOT).endsWith(".SNAPSHOT")){
+        if(version.toUpperCase(Locale.ROOT).endsWith("-SNAPSHOT")){
             throw new IOException(
                 "SNAPSHOTS artifacts are not supported yet: " + path
             );

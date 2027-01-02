@@ -64,7 +64,7 @@ class LocalArtifactStoreTest {
                 "abc"
         );
 
-        io.buildgrid.domain.execution.artifact.BlobDigest digest = store.put(source);
+        BlobDigest digest = store.put(source);
 
         assertEquals(
                 "ba7816bf8f01cfea414140de5dae2223"
